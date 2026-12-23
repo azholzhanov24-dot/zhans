@@ -24,7 +24,6 @@ export function renderLetterTab(container) {
   let currentIndex = 0;
   let isLightboxOpen = false;
   let ignoreNextClick = false;
-  const failedImages = new Set();
 
   // Убираем старый лайтбокс, если вкладка перерисовывается
   const existingLightbox = document.getElementById('photo-lightbox');
@@ -179,7 +178,6 @@ export function renderLetterTab(container) {
     >
       <img
         id="lightbox-img"
-        src=""
         alt=""
         draggable="false"
         class="max-w-[90vw] max-h-[82vh] w-auto h-auto object-contain rounded-2xl shadow-2xl border border-[#D99B38]/40 select-none bg-[#0F2922]"
@@ -236,22 +234,17 @@ export function renderLetterTab(container) {
   const syncLightboxView = () => {
     const src = PHOTOS[currentIndex];
     lightboxCounter.textContent = `${currentIndex + 1} / ${PHOTOS.length}`;
-
-    if (failedImages.has(currentIndex)) {
-      lightboxImg.classList.add('hidden');
-      lightboxFallback.classList.remove('hidden');
-      lightboxFallbackText.textContent = `Фото ${currentIndex + 1} пока не добавлено`;
-    } else {
-      lightboxFallback.classList.add('hidden');
-      lightboxImg.classList.remove('hidden');
-      lightboxImg.src = src;
-      lightboxImg.alt = `Наше совместное фото ${currentIndex + 1}`;
-    }
+    lightboxFallback.classList.add('hidden');
+    lightboxImg.classList.remove('hidden');
+    lightboxImg.src = src;
+    lightboxImg.alt = `Наше совместное фото ${currentIndex + 1}`;
   };
 
   lightboxImg.addEventListener('error', () => {
-    failedImages.add(currentIndex);
-    syncLightboxView();
+    if (!isLightboxOpen || !lightboxImg.getAttribute('src')) return;
+    lightboxImg.classList.add('hidden');
+    lightboxFallback.classList.remove('hidden');
+    lightboxFallbackText.textContent = `Фото ${currentIndex + 1} пока не добавлено`;
   });
 
   const goToSlide = (index) => {
@@ -286,6 +279,7 @@ export function renderLetterTab(container) {
     if (!isLightboxOpen) return;
     isLightboxOpen = false;
     lightbox.classList.add('hidden');
+    lightboxImg.removeAttribute('src');
     document.body.style.overflow = '';
   };
 
@@ -294,7 +288,6 @@ export function renderLetterTab(container) {
     const fallback = img.nextElementSibling;
 
     img.addEventListener('error', () => {
-      failedImages.add(idx);
       img.classList.add('hidden');
       if (fallback) fallback.classList.remove('hidden');
     });
